@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werbe-Check: erlaubt, bedenklich oder verboten?</title>
+<meta name="claude:search" content="Ein Lernquiz für Berufsschüler im Einzelhandel: 20 Werbebeispiele werden als kleine Werbekarten gezeigt. Man ordnet jede Werbung als unbedenklich, ethisch bedenklich (Werberat) oder verboten (UWG) ein, begründet in Stichpunkten und vergleicht mit einer Musterlösung. Am Ende gibt es eine Auswertung zum Abgeben.">
+<style>
+  :root{--navy:#1B3A63;--blue:#4A78B5;--pale:#E9F0F8;--ink:#202A35;--grey:#6B7A8C;--line:#C7D4E4;
+        --ok:#1F8A5B;--okbg:#E4F4EC;--warn:#B7791F;--warnbg:#FDF3E1;--bad:#B3261E;--badbg:#FBE9E7}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#EEF2F7;line-height:1.45}
+  header{background:var(--navy);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:5}
+  header .t{font-weight:700;font-size:1rem}
+  header .s{font-size:.8rem;opacity:.85}
+  .bar{height:6px;background:rgba(255,255,255,.25);border-radius:9px;margin-top:8px;overflow:hidden}
+  .bar div{height:100%;background:#8FB3E3;width:0;transition:width .3s}
+  main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+  .card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 4px 16px rgba(27,58,99,.12)}
+  h1{font-size:1.35rem;color:var(--navy);margin:0 0 8px}
+  h2{font-size:1.1rem;color:var(--navy);margin:0 0 10px}
+  p{margin:.4em 0}
+  .btn{display:block;width:100%;border:0;border-radius:10px;padding:13px;font-size:1rem;font-weight:600;background:var(--navy);color:#fff;margin-top:14px;cursor:pointer}
+  .btn:disabled{background:#AAB6C6;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+  input[type=text],textarea{width:100%;font-size:1rem;padding:10px;border:2px solid var(--line);border-radius:10px;font-family:inherit}
+  textarea{min-height:84px;resize:vertical}
+  .legend{display:grid;gap:8px;margin:12px 0}
+  .legend div{padding:10px 12px;border-radius:10px;font-size:.92rem}
+  .l1{background:var(--okbg)} .l2{background:var(--warnbg)} .l3{background:var(--badbg)}
+  /* Werbe-Mockup */
+  .ad{border-radius:12px;padding:16px;margin:4px 0 12px;position:relative;overflow:hidden;min-height:150px;display:flex;gap:12px;align-items:center}
+  .ad .ico{font-size:3.2rem;line-height:1;flex:0 0 auto}
+  .ad .hl{font-weight:800;font-size:1.15rem;line-height:1.25}
+  .ad .sub{font-size:.9rem;margin-top:6px}
+  .ad .fine{font-size:.68rem;margin-top:8px;opacity:.85}
+  .ad .tag{position:absolute;top:8px;right:10px;font-size:.62rem;letter-spacing:.5px;text-transform:uppercase;opacity:.7}
+  .ad .note{font-size:.75rem;font-style:italic;margin-top:6px;opacity:.9}
+  .ctx{background:var(--pale);border-left:4px solid var(--blue);padding:10px 12px;border-radius:8px;font-size:.92rem;margin-bottom:12px}
+  .q{font-weight:700;margin:12px 0 8px}
+  .choices{display:grid;gap:8px}
+  .ch{border:2px solid var(--line);background:#fff;border-radius:10px;padding:11px 12px;font-size:.98rem;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .ch.sel.c1{border-color:var(--ok);background:var(--okbg)}
+  .ch.sel.c2{border-color:var(--warn);background:var(--warnbg)}
+  .ch.sel.c3{border-color:var(--bad);background:var(--badbg)}
+  .ch:disabled{cursor:default}
+  .hint{font-size:.8rem;color:var(--grey);margin-top:4px}
+  .res{margin-top:14px;border-radius:10px;padding:12px 14px}
+  .res.right{background:var(--okbg);border:1px solid #A9DCC4}
+  .res.wrong{background:var(--badbg);border:1px solid #F1B8B2}
+  .res ul{margin:6px 0 0 18px;padding:0}
+  .res li{margin:3px 0}
+  .pill{display:inline-block;padding:3px 9px;border-radius:99px;font-size:.8rem;font-weight:700}
+  .p1{background:var(--okbg);color:var(--ok)} .p2{background:var(--warnbg);color:var(--warn)} .p3{background:var(--badbg);color:var(--bad)}
+  table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:10px}
+  th{background:var(--blue);color:#fff;text-align:left;padding:6px}
+  td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:nth-child(even) td{background:#F5F8FC}
+  .score{font-size:2.2rem;font-weight:800;color:var(--navy);text-align:center;margin:6px 0}
+  .small{font-size:.8rem;color:var(--grey)}
+</style>
+</head>
+<body>
+<header>
+  <div class="t">Werbe-Check 🔍</div>
+  <div class="s" id="hsub">Erlaubt, bedenklich oder verboten?</div>
+  <div class="bar"><div id="bar"></div></div>
+</header>
+<main id="app"></main>
+
+<script>
+const CAT = {
+  1:{label:"✅ unbedenklich", short:"unbedenklich", cls:"p1"},
+  2:{label:"⚠️ ethisch bedenklich – Fall für den Werberat", short:"Werberat", cls:"p2"},
+  3:{label:"❌ verboten – Verstoß gegen ein Gesetz", short:"verboten", cls:"p3"}
+};
+
+// Fälle: ad = Werbe-Mockup, ctx = Hintergrundinfo, a = richtige Kategorie, why = Musterbegründung
+const CASES0 = [
+ {title:"Spülmaschine", a:2,
+  ad:{bg:"#2F6DB5",fg:"#fff",ico:"🍽️",hl:"Wird Ihnen die Alte langsam aber sicher zu kraftraubend?",sub:"Ihre neue Spülmaschine unter www.neue-spuelmaschine.de"},
+  why:["„Die Alte“ ist doppeldeutig: gemeint ist auch die Ehefrau","Frauen werden herabgewürdigt und wie ein Gerät dargestellt, das man austauscht","nicht gesetzlich verboten, aber diskriminierend → Werberat"]},
+ {title:"Infrarotsauna", a:2,
+  ad:{bg:"#2B2B2B",fg:"#fff",ico:"🧖",hl:"Schlagen Sie gleich zu!",sub:"Ihre neue Infrarotsauna – schon ab 1.999 €",note:"Bild: Nahaufnahme eines nackten Pos in Netzstrumpfhose"},
+  why:["Körper wird nur als Blickfang benutzt – kein Bezug zum Produkt","sexualisierte Darstellung, „Schlagen Sie zu“ spielt zusätzlich auf Gewalt an","verstößt gegen die Regeln des Werberats"]},
+ {title:"Pauschalreisen", a:2,
+  ad:{bg:"#3A3A3A",fg:"#fff",ico:"✝️",hl:"Wollen Sie auch mal wieder einfach abhängen?",sub:"Günstige Pauschalreisen bei locker-abhaengen.de – Flüge ab 49 €",note:"Bild: Jesus am Kreuz"},
+  why:["macht sich über ein religiöses Symbol lustig","verletzt religiöse Gefühle vieler Menschen","ethisch problematisch → Werberat"]},
+ {title:"Handytarif", a:2,
+  ad:{bg:"#1F7A8C",fg:"#fff",ico:"👵📞",hl:"Mach Schluss mit der Alten! Gönn dir was Neues.",sub:"Neuer Smartphone-Tarif: 15 GB für 4,99 €",note:"Bild links: ältere Frau mit altem Telefon – rechts: junge Frau mit Smartphone"},
+  why:["ältere Frau wird mit einem „alten Tarif“ gleichgesetzt","abwertend gegenüber älteren Menschen und Frauen (Alter, Geschlecht)","diskriminierend → Werberat"]},
+ {title:"Fernseher-Angebot", a:3,
+  ad:{bg:"#C62828",fg:"#fff",ico:"📺",hl:"Preishammer! 55-Zoll-Fernseher nur 299 €",sub:"Ab Samstag in allen Filialen"},
+  ctx:"Jede Filiale hatte nur 3 Geräte auf Lager. 15 Minuten nach Ladenöffnung waren alle verkauft. Ein Hinweis auf die geringe Menge fehlte.",
+  why:["beworbene Ware war nicht ausreichend vorrätig","Lockvogelangebot = irreführende Werbung (UWG)","Kunden werden ins Geschäft gelockt und kaufen dann teurere Geräte"]},
+ {title:"Kaffeevollautomat", a:1,
+  ad:{bg:"#5D4037",fg:"#fff",ico:"☕",hl:"Kaffeevollautomat Barista 500: bei uns 499 €",sub:"Beim Elektromarkt Mars: 599 € (Stand: 10.01.)"},
+  ctx:"Die Preise stimmen. Es handelt sich um genau dasselbe Gerät.",
+  why:["vergleichende Werbung ist grundsätzlich erlaubt","Vergleich ist wahr, sachlich und nachprüfbar (gleiches Produkt, Datum)","der Mitbewerber wird nicht herabgesetzt"]},
+ {title:"Sneaker-Post", a:3,
+  ad:{bg:"#E91E63",fg:"#fff",ico:"👟📱",hl:"„Meine neuen Lieblings-Sneaker 😍 Hol sie dir bei SneakerCity!“",sub:"Instagram-Post von @lena.style (250.000 Follower)"},
+  ctx:"Lena wurde von SneakerCity für den Post bezahlt. Ein Hinweis wie „Werbung“ oder „Anzeige“ fehlt.",
+  why:["bezahlter Post ohne Kennzeichnung","Werbung ist nicht als Werbung erkennbar → Schleichwerbung","verboten nach dem UWG"]},
+ {title:"Influencer mit Kennzeichnung", a:1,
+  ad:{bg:"#8E24AA",fg:"#fff",ico:"🎧📱",hl:"WERBUNG | „Die neuen Kopfhörer von SoundMax klingen richtig gut!“",sub:"Instagram-Post von @tom.tech"},
+  ctx:"Tom wurde bezahlt. Der Post ist oben deutlich mit „Werbung“ gekennzeichnet.",
+  why:["bezahlte Werbung ist klar als Werbung gekennzeichnet","Follower erkennen, dass es sich um Werbung handelt","keine Schleichwerbung → erlaubt"]},
+ {title:"Elektromarkt-Plakat", a:3,
+  ad:{bg:"#FFEB3B",fg:"#1a1a1a",ico:"🗑️",hl:"Bei MegaElektro gibt's nur Schrott und ahnungslose Verkäufer!",sub:"Kommen Sie lieber gleich zu ElektroPlus."},
+  why:["ein Mitbewerber wird schlechtgemacht (herabgesetzt)","Aussage ist weder sachlich noch nachprüfbar","unzulässige vergleichende Werbung → verboten nach dem UWG"]},
+ {title:"Onlineshop-Banner", a:3,
+  ad:{bg:"#00897B",fg:"#fff",ico:"🛒",hl:"Exklusiv bei uns: 14 Tage Rückgaberecht bei jeder Online-Bestellung!",sub:"ModeWelt24.de"},
+  ctx:"Das 14-tägige Widerrufsrecht bei Online-Käufen ist gesetzlich vorgeschrieben – jeder Onlineshop muss es gewähren.",
+  why:["gesetzliches Recht wird als besonderer Vorteil dargestellt","Werbung mit Selbstverständlichkeiten","verboten nach dem UWG"]},
+ {title:"Rabattaktion", a:3,
+  ad:{bg:"#D32F2F",fg:"#fff",ico:"🏷️",hl:"20 % AUF ALLES!",sub:"Nur dieses Wochenende im Kaufhaus Nord",fine:"* ausgenommen Elektroartikel, Spielwaren, Markenartikel und reduzierte Ware"},
+  why:["„auf alles“ stimmt nicht – viele Artikel sind ausgenommen","Einschränkungen sind im Kleingedruckten versteckt","irreführende Werbung → verboten nach dem UWG"]},
+ {title:"SMS-Werbung", a:3,
+  ad:{bg:"#455A64",fg:"#fff",ico:"💬",hl:"SMS: „Nur heute: 30 % auf Sportschuhe bei SportPoint! 🏃“",sub:"an 1.500 Handynummern"},
+  ctx:"Die Nummern stammen aus einem Gewinnspiel. Die Teilnehmer haben sie nur angegeben, um bei einem Gewinn benachrichtigt zu werden.",
+  why:["keine Einwilligung in Werbung per SMS","unzumutbare Belästigung (§ 7 UWG)","Daten wurden für einen anderen Zweck erhoben (auch DSGVO-Verstoß)"]},
+ {title:"Newsletter", a:1,
+  ad:{bg:"#1565C0",fg:"#fff",ico:"📧",hl:"Ihr Wochen-Newsletter: Die besten Angebote für Sie!",sub:"Center Warenhaus GmbH",fine:"Sie erhalten diese E-Mail, weil Sie sich für unseren Newsletter angemeldet haben. Hier abmelden."},
+  ctx:"Die Empfänger haben sich auf der Website angemeldet und die Anmeldung per Bestätigungs-Mail bestätigt.",
+  why:["Empfänger haben vorher eingewilligt (Double-Opt-in)","Abmelden ist jederzeit möglich","erlaubt"]},
+ {title:"Waschmaschine „statt“-Preis", a:3,
+  ad:{bg:"#F57C00",fg:"#fff",ico:"🧺",hl:"Waschmaschine AquaPro: jetzt nur 399 €",sub:"statt 599 €"},
+  ctx:"Die Maschine kostete die letzten Monate 399 €. Zwei Tage vor der Aktion wurde der Preis kurz auf 599 € erhöht.",
+  why:["„Mondpreis“: der Preis wurde nur erhöht, damit der Rabatt größer wirkt","Vergleichspreis muss der niedrigste Preis der letzten 30 Tage sein (PAngV)","Kunden werden getäuscht → verboten"]},
+ {title:"Spielzeug-Werbung", a:3,
+  ad:{bg:"#43A047",fg:"#fff",ico:"🦖",hl:"Hey Kids! Sagt euren Eltern: Wir wollen das Mega-Dino-Set – JETZT!",sub:"Werbespot im Kinderprogramm"},
+  why:["Kinder werden direkt aufgefordert, die Ware zu kaufen oder ihre Eltern zu überreden","nutzt die Unerfahrenheit von Kindern aus","das ist nach dem UWG ausdrücklich verboten"]},
+ {title:"Schokoriegel-App", a:2,
+  ad:{bg:"#6D4C41",fg:"#fff",ico:"🍫😢",hl:"Ohne den neuen ChocoBlast lachen dich alle in der Klasse aus!",sub:"Werbung in einer Spiele-App für Kinder"},
+  why:["macht Kindern Angst, nicht dazuzugehören","nutzt die Unsicherheit von Kindern aus (manipulativ)","ethisch nicht vertretbar → Werberat"]},
+ {title:"Sportwagen", a:2,
+  ad:{bg:"#212121",fg:"#fff",ico:"🏎️💨",hl:"Gas geben, Regeln vergessen!",sub:"Der neue RX-Turbo: 0 auf 100 in 4 Sekunden",note:"Bild: Auto rast mit hoher Geschwindigkeit an einer Schule vorbei"},
+  why:["verharmlost gefährliches Verhalten im Straßenverkehr","fordert indirekt zum Rasen auf","verantwortungslos → Werberat"]},
+ {title:"Bier-Plakat", a:2,
+  ad:{bg:"#F9A825",fg:"#1a1a1a",ico:"🍺👑",hl:"Drei Bier – und du bist der König der Party!",sub:"Kühles Blondes. Für echte Gewinner."},
+  why:["Alkohol wird mit Erfolg und Beliebtheit verbunden","fördert übermäßigen Alkoholkonsum","verstößt gegen die Regeln des Werberats für Alkoholwerbung"]},
+ {title:"Matratzen-Werbung", a:1,
+  ad:{bg:"#5C6BC0",fg:"#fff",ico:"🛏️⏰",hl:"So bequem, dass Ihr Wecker Überstunden macht.",sub:"Die neue Matratze DreamSoft – jetzt im Bettenhaus Weser"},
+  why:["humorvolle Übertreibung, die niemand wörtlich nimmt","niemand wird herabgesetzt oder getäuscht","unbedenklich"]},
+ {title:"Grill-Angebot", a:1,
+  ad:{bg:"#BF360C",fg:"#fff",ico:"🔥",hl:"Gasgrill Flame 3000 für 249 €",sub:"Nur 20 Stück pro Filiale – solange der Vorrat reicht!"},
+  ctx:"Jede Filiale hat tatsächlich 20 Grills auf Lager.",
+  why:["die begrenzte Menge wird deutlich angegeben","Kunden wissen, dass das Angebot schnell weg sein kann","kein Lockvogelangebot → erlaubt"]},
+];
+
+const CASES = [4, 0, 5, 6, 17, 18, 10, 1, 12, 8, 3, 9, 7, 15, 11, 2, 19, 13, 16, 14].map(i=>CASES0[i]);
+
+let S = {i:-1, name:"", ans:{}};
+try{ const s=JSON.parse(localStorage.getItem("werbecheck2")); if(s) S=s; }catch(e){}
+function save(){ try{ localStorage.setItem("werbecheck2", JSON.stringify(S)); }catch(e){} }
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function setBar(){ document.getElementById("bar").style.width = (S.i<0?0:Math.min(100,(S.i)/CASES.length*100))+"%";
+  document.getElementById("hsub").textContent = S.i<0 ? "Erlaubt, bedenklich oder verboten?" : (S.i>=CASES.length ? "Auswertung" : `Fall ${S.i+1} von ${CASES.length}`); }
+
+function start(){
+  setBar();
+  app.innerHTML = `<div class="card">
+    <h1>Werbe-Check: erlaubt, bedenklich oder verboten?</h1>
+    <p>Sie sehen ${CASES.length} Werbemaßnahmen. Entscheiden Sie bei jeder Werbung:</p>
+    <div class="legend">
+      <div class="l1"><b>✅ unbedenklich</b> – die Werbung ist in Ordnung.</div>
+      <div class="l2"><b>⚠️ ethisch bedenklich</b> – nicht unbedingt verboten, aber diskriminierend, manipulativ oder verantwortungslos. <b>Fall für den Werberat.</b></div>
+      <div class="l3"><b>❌ verboten</b> – Verstoß gegen ein Gesetz, z. B. das UWG. <b>Abmahnung, Unterlassung, Kosten.</b></div>
+    </div>
+    <p>Begründen Sie jede Entscheidung in <b>Stichpunkten</b>. Danach sehen Sie die Lösung und vergleichen.</p>
+    <p class="q">Name:</p>
+    <input type="text" id="nm" placeholder="Name" value="${esc(S.name)}">
+    <button class="btn" onclick="go()">Los geht's</button>
+    ${Object.keys(S.ans).length ? `<button class="btn ghost" onclick="reset()">Neu beginnen</button>` : ""}
+  </div>`;
+}
+function go(){ S.name = document.getElementById("nm").value.trim(); if(S.i<0) S.i=0; save(); show(); }
+function reset(){ if(confirm("Alle Antworten löschen und neu beginnen?")){ S={i:-1,name:"",ans:{}}; save(); start(); } }
+
+function adHTML(c){
+  const a=c.ad;
+  return `<div class="ad" style="background:${a.bg};color:${a.fg}">
+    <span class="tag">Werbung</span>
+    <div class="ico">${a.ico}</div>
+    <div><div class="hl">${esc(a.hl)}</div>${a.sub?`<div class="sub">${esc(a.sub)}</div>`:""}
+    ${a.fine?`<div class="fine">${esc(a.fine)}</div>`:""}${a.note?`<div class="note">${esc(a.note)}</div>`:""}</div></div>`;
+}
+
+let sel = null;
+function show(){
+  if(S.i>=CASES.length){ summary(); return; }
+  setBar(); const c=CASES[S.i]; const prev=S.ans[S.i]; sel = prev?prev.c:null;
+  app.innerHTML = `<div class="card">
+    <h2>Fall ${S.i+1}: ${esc(c.title)}</h2>
+    ${adHTML(c)}
+    ${c.ctx?`<div class="ctx"><b>Hintergrund:</b> ${esc(c.ctx)}</div>`:""}
+    <div class="q">Wie bewerten Sie diese Werbung?</div>
+    <div class="choices">${[1,2,3].map(k=>`<button class="ch c${k} ${sel==k?'sel':''}" data-k="${k}" onclick="pick(${k})" ${prev?'disabled':''}>${CAT[k].label}</button>`).join("")}</div>
+    <div class="q">Ihre Begründung in Stichpunkten:</div>
+    <textarea id="why" placeholder="- …&#10;- …" ${prev?'disabled':''} oninput="chk()">${prev?esc(prev.t):""}</textarea>
+    <div class="hint">Mindestens ein Stichpunkt, dann können Sie die Lösung ansehen.</div>
+    <div id="res"></div>
+    <div id="ctl">${prev?"":`<button class="btn" id="sb" onclick="solve()" disabled>Lösung anzeigen</button>`}</div>
+  </div>`;
+  if(prev) showRes(); window.scrollTo(0,0);
+}
+function pick(k){ sel=k; document.querySelectorAll(".ch").forEach(b=>b.classList.toggle("sel", +b.dataset.k===k)); chk(); }
+function chk(){ const b=document.getElementById("sb"); if(b) b.disabled = !(sel && document.getElementById("why").value.trim().length>=5); }
+function solve(){
+  S.ans[S.i] = {c:sel, t:document.getElementById("why").value.trim()}; save();
+  document.querySelectorAll(".ch").forEach(b=>b.disabled=true); document.getElementById("why").disabled=true;
+  showRes();
+}
+function showRes(){
+  const c=CASES[S.i], a=S.ans[S.i], ok=a.c===c.a;
+  document.getElementById("res").innerHTML = `<div class="res ${ok?'right':'wrong'}">
+    <b>${ok?"✔ Richtig!":"✘ Nicht ganz."}</b> Lösung: <span class="pill ${CAT[c.a].cls}">${CAT[c.a].label}</span>
+    <ul>${c.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>
+    <div class="small" style="margin-top:6px">Vergleichen Sie mit Ihren Stichpunkten.</div></div>`;
+  document.getElementById("ctl").innerHTML = `<button class="btn" onclick="next()">${S.i<CASES.length-1?"Nächster Fall ➜":"Zur Auswertung ➜"}</button>`;
+}
+function next(){ S.i++; save(); show(); }
+
+function summary(){
+  setBar(); document.getElementById("bar").style.width="100%";
+  const n=CASES.length, r=CASES.filter((c,i)=>S.ans[i]&&S.ans[i].c===c.a).length;
+  app.innerHTML = `<div class="card">
+    <h2>Auswertung${S.name?": "+esc(S.name):""}</h2>
+    <div class="score">${r} / ${n}</div>
+    <p class="small" style="text-align:center">richtig eingeordnet · ${new Date().toLocaleDateString("de-DE")}</p>
+    <p>Machen Sie einen <b>Screenshot</b> dieser Seite und laden Sie ihn im Klassennotizbuch hoch.</p>
+    <table><tr><th>Fall</th><th>Ihre Wahl</th><th>Lösung</th><th>Ihre Begründung</th></tr>
+    ${CASES.map((c,i)=>{const a=S.ans[i]; return `<tr><td>${i+1}. ${esc(c.title)}</td>
+      <td>${a?`<span class="pill ${CAT[a.c].cls}">${CAT[a.c].short}</span>`:"–"}</td>
+      <td>${a&&a.c===c.a?"✔":`<span class="pill ${CAT[c.a].cls}">${CAT[c.a].short}</span>`}</td>
+      <td>${a?esc(a.t).replace(/\n/g,"<br>"):""}</td></tr>`;}).join("")}
+    </table>
+    <button class="btn ghost" onclick="S.i=0;save();show()">Fälle noch einmal ansehen</button>
+    <button class="btn ghost" onclick="reset()">Neu beginnen</button>
+  </div>`;
+}
+
+function boot(d){ if(d&&d.ans) S=d; S.i<0 ? start() : show(); }
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(null);
+</script>
+</body>
+</html>
